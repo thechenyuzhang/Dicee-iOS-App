@@ -44,6 +44,7 @@ class ViewController: UIViewController {
     }
     
     override func motionEnded(_ motion: UIEventSubtype, with event: UIEvent?) {
+        guard motion == .motionShake else { return }
         // update the dice face when the shaking motion ended
         updateDiceImages()
     }
