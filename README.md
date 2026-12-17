@@ -1,25 +1,28 @@
-# Dicee · Two independent dice
+# Dicee · A roll can look exactly like the last one
 
-The app picks two die faces on launch and whenever the user taps Roll or shakes the device. Each face has its own random draw, so doubles are possible.
+I used this small UIKit app to practice keeping two images in sync across launch, button taps and shakes. The interesting case is a perfectly legal roll of two threes followed by two threes again. How can I tell whether both dice rolled?
 
-## What does a repeat mean?
+## Follow both draws
 
-Imagine rolling a three and a three. A second roll could legally return the same pair. A visual comparison alone cannot tell whether a new roll took place. The relevant observation is whether both draws occurred and each image view received the corresponding face.
+[`updateDiceImages`](Dicee/ViewController.swift) makes two separate draws from 0 through 5 and adds one for each [asset name](Dicee/Assets.xcassets). A single shared function keeps the three entry points consistent. A screenshot alone loses the order of the calls.
 
-For a deterministic UI test, supply the pairs (1, 6), (6, 1) and (3, 3). Swapping the first two makes an outlet mix-up visible. The final pair checks that equal faces are allowed. These are proposed test inputs.
+| Proposed input pair | What it would catch |
+|---|---|
+| (1, 6) then (6, 1) | Reversed outlets or one stale image |
+| (3, 3) | A rule accidentally excluding doubles |
+| (3, 3) once more | A breakpoint distinguishes a fresh roll from a missed event |
 
-## Implementation
+These are proposed deterministic test inputs. The Swift sources parse and all six die image sets are present. Device behavior and statistical fairness remain unmeasured.
 
-Open [the Xcode project](Dicee.xcodeproj). Trace the button and image outlets in [Main.storyboard](Dicee/Base.lproj/Main.storyboard) to [updateDiceImages](Dicee/ViewController.swift). The asset catalog uses one-based face names.
+Related exercises explore touch in [Xylophone](https://github.com/thechenyuzhang/Xylophone-iOS-App) and a single random response in [Magic 8 Ball](https://github.com/thechenyuzhang/Magic-8-Ball-iOS-App-).
 
-Launch on a compatible simulator. Confirm two faces appear, tap Roll and then simulate a shake. Only a completed shake should trigger the motion path. Identical consecutive rolls are valid.
+<details>
+<summary>Inspect the outlets and parse the source</summary>
 
-## Local check
+Open [the Xcode project](Dicee.xcodeproj) and inspect the two image outlets in [Main.storyboard](Dicee/Base.lproj/Main.storyboard). Launch on a compatible simulator, tap Roll and simulate a shake. The motion handler checks for a completed shake before rolling.
 
 ```sh
 swiftc -frontend -parse Dicee/*.swift
 ```
 
-## Verification and limits
-
-The Swift sources parse and the six numbered die image sets are present. Rolling behavior on a device and statistical fairness were not measured.
+</details>
